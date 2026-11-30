@@ -1,42 +1,265 @@
-html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Моё Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Coin Clicker</title>
   <script src="https://telegram.org"></script>
   <style>
-    body {
-      font-family: sans-serif;
-      text-align: center;
-      padding: 40px 20px;
-      background-color: var(--tg-theme-bg-color, #ffffff);
-      color: var(--tg-theme-text-color, #000000);
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    button {
-      padding: 12px 24px;
-      font-size: 16px;
-      background-color: var(--tg-theme-button-color, #2481cc);
-      color: var(--tg-theme-button-text-color, #ffffff);
-      border: none;
-      border-radius: 8px;
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--tg-theme-bg-color, #121212);
+      color: var(--tg-theme-text-color, #ffffff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .header {
+      text-align: center;
+      width: 100%;
+    }
+    .username {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-bottom: 5px;
+    }
+    .score-container {
+      font-size: 48px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .per-sec {
+      font-size: 14px;
+      color: #ffd700;
+      margin-top: 4px;
+    }
+    .coin-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+    }
+    .coin {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe066, #f59f00 70%, #b86b00);
+      box-shadow: 0 10px 30px rgba(245, 159, 0, 0.4), inset 0 0 15px rgba(255, 255, 255, 0.6);
+      border: 8px solid #fcc419;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 80px;
+      font-weight: bold;
+      color: #fff3bf;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
       cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .coin:active {
+      transform: scale(0.93);
+    }
+    .floating-text {
+      position: absolute;
+      font-size: 26px;
+      font-weight: bold;
+      color: #ffd43b;
+      pointer-events: none;
+      animation: floatUp 0.8s ease-out forwards;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-90px) scale(1.2); }
+    }
+    .shop {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .upgrade-btn {
+      background-color: var(--tg-theme-secondary-bg-color, #1e1e1e);
+      color: var(--tg-theme-text-color, #ffffff);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .upgrade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .upg-info {
+      text-align: left;
+    }
+    .upg-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .upg-desc {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+    .upg-cost {
+      background-color: #f59f00;
+      color: #000;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <h1>Привет из Telegram!</h1>
-  <p id="user-info">Загрузка данных...</p>
-  <button onclick="Telegram.WebApp.close()">Закрыть приложение</button>
+
+  <div class="header">
+    <div class="username" id="username">Игрок</div>
+    <div class="score-container">
+      <span>🪙</span>
+      <span id="score">0</span>
+    </div>
+    <div class="per-sec" id="per-sec">+0 в секунду</div>
+  </div>
+
+  <div class="coin-wrapper" id="coin-wrapper">
+    <div class="coin" id="coin">₿</div>
+  </div>
+
+  <div class="shop">
+    <button class="upgrade-btn" id="btn-click" onclick="buyClickUpgrade()">
+      <div class="upg-info">
+        <div class="upg-title">⚡ Сила клика (Ур. <span id="click-lvl">1</span>)</div>
+        <div class="upg-desc">+1 монета за каждое нажатие</div>
+      </div>
+      <div class="upg-cost" id="click-cost">15 🪙</div>
+    </button>
+
+    <button class="upgrade-btn" id="btn-auto" onclick="buyAutoUpgrade()">
+      <div class="upg-info">
+        <div class="upg-title">🤖 Авто-майнер (Ур. <span id="auto-lvl">0</span>)</div>
+        <div class="upg-desc">+1 монета каждую секунду</div>
+      </div>
+      <div class="upg-cost" id="auto-cost">50 🪙</div>
+    </button>
+  </div>
 
   <script>
     const tg = window.Telegram.WebApp;
-    tg.expand(); // Раскрыть на весь экран
-    if (tg.initDataUnsafe?.user) {
-      document.getElementById('user-info').innerText =
-        'Привет, ' + tg.initDataUnsafe.user.first_name + '!';
+    tg.ready();
+    tg.expand();
+
+    // Имя пользователя из Telegram
+    if (tg.initDataUnsafe?.user?.first_name) {
+      document.getElementById('username').innerText = 'Игрок: ' + tg.initDataUnsafe.user.first_name;
     }
+
+    // Загрузка сохранения
+    let state = JSON.parse(localStorage.getItem('tg_clicker_save')) || {
+      score: 0,
+      clickPower: 1,
+      clickCost: 15,
+      autoPower: 0,
+      autoCost: 50
+    };
+
+    const scoreEl = document.getElementById('score');
+    const perSecEl = document.getElementById('per-sec');
+    const coinEl = document.getElementById('coin');
+    const wrapperEl = document.getElementById('coin-wrapper');
+
+    function saveGame() {
+      localStorage.setItem('tg_clicker_save', JSON.stringify(state));
+    }
+
+    function updateUI() {
+      scoreEl.innerText = Math.floor(state.score);
+      perSecEl.innerText = `+${state.autoPower} в секунду`;
+
+      document.getElementById('click-lvl').innerText = state.clickPower;
+      document.getElementById('click-cost').innerText = `${state.clickCost} 🪙`;
+      document.getElementById('btn-click').disabled = state.score < state.clickCost;
+
+      document.getElementById('auto-lvl').innerText = state.autoPower;
+      document.getElementById('auto-cost').innerText = `${state.autoCost} 🪙`;
+      document.getElementById('btn-auto').disabled = state.score < state.autoCost;
+    }
+
+    // Обработка нажатия на монету
+    coinEl.addEventListener('pointerdown', (e) => {
+      state.score += state.clickPower;
+      
+      // Вибрация в Telegram
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+
+      // Вылетающий текст (+1)
+      const rect = wrapperEl.getBoundingClientRect();
+      const plus = document.createElement('div');
+      plus.className = 'floating-text';
+      plus.innerText = `+${state.clickPower}`;
+      plus.style.left = `${e.clientX - rect.left - 15}px`;
+      plus.style.top = `${e.clientY - rect.top - 20}px`;
+      wrapperEl.appendChild(plus);
+      setTimeout(() => plus.remove(), 800);
+
+      updateUI();
+      saveGame();
+    });
+
+    function buyClickUpgrade() {
+      if (state.score >= state.clickCost) {
+        state.score -= state.clickCost;
+        state.clickPower += 1;
+        state.clickCost = Math.round(state.clickCost * 1.6);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        updateUI();
+        saveGame();
+      }
+    }
+
+    function buyAutoUpgrade() {
+      if (state.score >= state.autoCost) {
+        state.score -= state.autoCost;
+        state.autoPower += 1;
+        state.autoCost = Math.round(state.autoCost * 1.7);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        updateUI();
+        saveGame();
+      }
+    }
+
+    // Пассивный доход каждую секунду
+    setInterval(() => {
+      if (state.autoPower > 0) {
+        state.score += state.autoPower;
+        updateUI();
+        saveGame();
+      }
+    }, 1000);
+
+    updateUI();
   </script>
 </body>
 </html>
