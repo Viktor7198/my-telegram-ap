@@ -7,31 +7,14 @@
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; padding: 12px 14px 18px;
-      font-family: -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: #111; color: #fff;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      min-height: 100vh; overflow: hidden;
-    }
-    #loader {
-      position: fixed; inset: 0;
-      background: radial-gradient(circle, #252010, #0d0d0d);
-      z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: .4s;
-    }
-    #loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .l-coin {
-      width: 85px; height: 85px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffe066, #f59f00 70%, #b86b00);
-      border: 4px solid #fcc419;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 40px; font-weight: 700; color: #fff3bf;
-      animation: spin 1s infinite; margin-bottom: 14px;
-    }
+    body { margin: 0; padding: 12px 14px 18px; font-family: sans-serif; background: #111; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 100vh; overflow: hidden; }
+    #loader { position: fixed; inset: 0; background: radial-gradient(circle, #252010, #0d0d0d); z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: autoHide 0.5s ease 5.2s forwards; }
+    @keyframes autoHide { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .l-coin { width: 85px; height: 85px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffe066, #f59f00 70%, #b86b00); border: 4px solid #fcc419; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: #fff3bf; animation: spin 1s infinite; margin-bottom: 14px; }
     @keyframes spin { 50% { transform: scale(1.08); } }
     .l-bar { width: 220px; height: 10px; background: #333; border-radius: 10px; overflow: hidden; margin-top: 12px; }
-    .l-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f59f00, #ffe066); }
+    .l-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f59f00, #ffe066); animation: fillBar 5s linear forwards; }
+    @keyframes fillBar { to { width: 100%; } }
     .head { text-align: center; width: 100%; }
     .score { font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0; }
     .sub { font-size: 12px; color: #ffd700; }
@@ -40,16 +23,8 @@
     .coin:active { transform: scale(.92); }
     .coin.dim { filter: grayscale(.6); opacity: .7; }
     .coin svg { width: 100%; height: 100%; pointer-events: none; }
-    .plus {
-      position: absolute; font-size: 34px; font-weight: 900; color: #fff;
-      text-shadow: 0 0 10px #f59f00, 0 3px 6px #000;
-      pointer-events: none; animation: up .75s ease-out forwards; z-index: 50;
-    }
-    @keyframes up {
-      0% { opacity: 1; transform: translateY(0) scale(.9); }
-      30% { opacity: 1; transform: translateY(-30px) scale(1.25); }
-      100% { opacity: 0; transform: translateY(-110px) scale(1); }
-    }
+    .plus { position: absolute; font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #f59f00, 0 3px 6px #000; pointer-events: none; animation: up .75s ease-out forwards; z-index: 50; }
+    @keyframes up { 0% { opacity: 1; transform: translateY(0) scale(.9); } 30% { opacity: 1; transform: translateY(-30px) scale(1.25); } 100% { opacity: 0; transform: translateY(-110px) scale(1); } }
     .bot { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 8px; }
     .e-box { background: #1c1c1e; padding: 8px 12px; border-radius: 12px; }
     .e-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
@@ -60,19 +35,12 @@
     .tab.on { background: #f59f00; color: #000; border-color: #f59f00; }
     .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .skins { display: none; flex-direction: column; gap: 6px; max-height: 142px; overflow-y: auto; }
-    .btn {
-      background: #1c1c1e; color: #fff; border: 1px solid #2c2c2e; border-radius: 12px;
-      padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
-      gap: 4px; cursor: pointer; text-align: left;
-    }
+    .btn { background: #1c1c1e; color: #fff; border: 1px solid #2c2c2e; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; cursor: pointer; text-align: left; }
     .btn:disabled { opacity: .45; }
     .b-t { font-weight: 700; font-size: 12px; }
     .b-d { font-size: 10px; opacity: .7; }
     .b-c { background: #f59f00; color: #000; font-weight: 700; padding: 4px 6px; border-radius: 7px; font-size: 11px; text-align: center; }
-    .s-row {
-      background: #1c1c1e; border: 1px solid #333; border-radius: 12px;
-      padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
+    .s-row { background: #1c1c1e; border: 1px solid #333; border-radius: 12px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .s-row.eq { border-color: #ffd43b; background: #262214; }
     .s-btn { background: #f59f00; color: #000; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 11px; cursor: pointer; }
     .s-btn:disabled { opacity: .4; }
@@ -80,11 +48,10 @@
   </style>
 </head>
 <body>
-
   <div id="loader">
     <div class="l-coin">₿</div>
     <div style="font-size:20px;font-weight:800;color:#ffd43b">TAPRUSH</div>
-    <div class="l-bar"><div class="l-fill" id="lf"></div></div>
+    <div class="l-bar"><div class="l-fill"></div></div>
     <div id="lp" style="margin-top:10px;font-size:14px;font-weight:700;color:#ffd43b">Загрузка 0%</div>
   </div>
 
@@ -94,28 +61,23 @@
     <div class="sub" id="sb">+1 за клик • +0/сек</div>
   </div>
 
-  <div class="wrap" id="w">
-    <div class="coin" id="c"></div>
-  </div>
+  <div class="wrap" id="w"><div class="coin" id="c"></div></div>
 
   <div class="bot">
     <div class="e-box">
       <div class="e-top"><span>⚡ Энергия</span><span style="color:#ffd43b"><span id="ec">500</span> / <span id="em">500</span> (+<span id="rg">2</span>/с)</span></div>
       <div class="e-track"><div class="e-fill" id="ef"></div></div>
     </div>
-
     <div class="tabs">
       <button class="tab on" id="tu" onclick="tab(0)">⚡ Улучшения</button>
       <button class="tab" id="ts" onclick="tab(1)">🎨 Монеты (5)</button>
     </div>
-
     <div class="shop" id="pu">
-      <button class="btn" id="b1" onclick="buy(1)"><div><div class="b-t">👆 Клик (Ур.<span id="l1">1</span>)</div><div class="b-d">+1 за нажатие</div></div><div class="b-c" id="c1">15 🪙</div></button>
-      <button class="btn" id="b2" onclick="buy(2)"><div><div class="b-t">🤖 Майнер (Ур.<span id="l2">0</span>)</div><div class="b-d">+1 монета/сек</div></div><div class="b-c" id="c2">50 🪙</div></button>
-      <button class="btn" id="b3" onclick="buy(3)"><div><div class="b-t">🔋 Запас (Ур.<span id="l3">1</span>)</div><div class="b-d">+250 энергии</div></div><div class="b-c" id="c3">40 🪙</div></button>
-      <button class="btn" id="b4" onclick="buy(4)"><div><div class="b-t">⚡ Заряд (Ур.<span id="l4">1</span>)</div><div class="b-d">+1 энергия/сек</div></div><div class="b-c" id="c4">60 🪙</div></button>
+      <button class="btn" id="b1" onclick="buy(1)"><div><div class="b-t">👆 Клик (Ур.<span id="l1">1</span>)</div><div class="b-d">+1 за нажатие</div></div><div class="bc" id="c1">15 🪙</div></button>
+      <button class="btn" id="b2" onclick="buy(2)"><div><div class="b-t">🤖 Майнер (Ур.<span id="l2">0</span>)</div><div class="b-d">+1 монета/сек</div></div><div class="bc" id="c2">50 🪙</div></button>
+      <button class="btn" id="b3" onclick="buy(3)"><div><div class="b-t">🔋 Запас (Ур.<span id="l3">1</span>)</div><div class="b-d">+250 энергии</div></div><div class="bc" id="c3">40 🪙</div></button>
+      <button class="btn" id="b4" onclick="buy(4)"><div><div class="b-t">⚡ Заряд (Ур.<span id="l4">1</span>)</div><div class="b-d">+1 энергия/сек</div></div><div class="bc" id="c4">60 🪙</div></button>
     </div>
-
     <div class="skins" id="ps"></div>
   </div>
 
@@ -126,50 +88,28 @@
     var pr = 0;
     var lt = setInterval(function() {
       pr += 2;
-      if (pr >= 100) {
-        pr = 100;
-        clearInterval(lt);
-        setTimeout(function() { document.getElementById("loader").classList.add("hide"); }, 300);
-      }
-      document.getElementById("lf").style.width = pr + "%";
-      document.getElementById("lp").innerText = "Загрузка " + pr + "%";
-    }, 120);
+      if (pr >= 100) { pr = 100; clearInterval(lt); }
+      var lp = document.getElementById("lp");
+      if (lp) lp.innerText = "Загрузка " + pr + "%";
+    }, 100);
 
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       document.getElementById("u").innerText = "Игрок: " + tg.initDataUnsafe.user.first_name;
     }
 
     var COINS = [
-            {
-        id: 0, n: "🟡 Золотой Стандарт", p: 0, b: 0, d: "Стартовая монета",
-        s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g0" cx="30%" cy="30%"><stop offset="0%" stop-color="#ffe066"/><stop offset="70%" stop-color="#f59f00"/><stop offset="100%" stop-color="#b86b00"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g0)" stroke="#fcc419" stroke-width="8"/><circle cx="100" cy="100" r="76" fill="none" stroke="#fff3bf" stroke-width="2" stroke-dasharray="6 4"/><text x="100" y="126" text-anchor="middle" font-size="82" font-weight="bold" fill="#fff3bf">₿</text></svg>'
-      },
-      {
-        id: 1, n: "🟢 Кибер-Микросхема", p: 50000, b: 2, d: "+2 к клику",
-        s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g1" cx="30%" cy="30%"><stop offset="0%" stop-color="#69db7c"/><stop offset="70%" stop-color="#2b8a3e"/><stop offset="100%" stop-color="#0b3d18"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g1)" stroke="#51cf66" stroke-width="8"/><g stroke="#b2f2bb" stroke-width="3" fill="none"><path d="M40 70 H70 L85 85 M160 70 H130 L115 85 M40 130 H70 L85 115 M160 130 H130 L115 115 M100 25 V65 M100 175 V135"/><rect x="75" y="75" width="50" height="50" rx="8" fill="#1b5e20"/><circle cx="40" cy="70" r="4" fill="#b2f2bb"/><circle cx="160" cy="70" r="4" fill="#b2f2bb"/><circle cx="40" cy="130" r="4" fill="#b2f2bb"/><circle cx="160" cy="130" r="4" fill="#b2f2bb"/></g><text x="100" y="109" text-anchor="middle" font-size="24" font-weight="bold" fill="#ebfbee">CPU</text></svg>'
-      },
-      {
-        id: 2, n: "🔵 Ледяной Кристалл", p: 100000, b: 5, d: "+5 к клику",
-        s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g2" cx="30%" cy="30%"><stop offset="0%" stop-color="#74c0fc"/><stop offset="70%" stop-color="#1971c2"/><stop offset="100%" stop-color="#0b2e59"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g2)" stroke="#4dabf7" stroke-width="8"/><polygon points="100,32 148,100 100,168 52,100" fill="rgba(255,255,255,0.2)" stroke="#d0ebff" stroke-width="4"/><polygon points="100,55 130,100 100,145 70,100" fill="rgba(255,255,255,0.35)"/><text x="100" y="112" text-anchor="middle" font-size="36" font-weight="bold" fill="#fff">❄</text></svg>'
-      },
-      {
-        id: 3, n: "🟣 Космо-Плазма", p: 250000, b: 12, d: "+12 к клику",
-        s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g3" cx="35%" cy="35%"><stop offset="0%" stop-color="#e599f7"/><stop offset="65%" stop-color="#862e9c"/><stop offset="100%" stop-color="#2b0938"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g3)" stroke="#da77f2" stroke-width="8"/><ellipse cx="100" cy="100" rx="75" ry="26" transform="rotate(-25 100 100)" fill="none" stroke="#f3d9fa" stroke-width="3"/><ellipse cx="100" cy="100" rx="75" ry="26" transform="rotate(35 100 100)" fill="none" stroke="#f3d9fa" stroke-width="3"/><circle cx="100" cy="100" r="24" fill="#f8f0fc"/><text x="100" y="109" text-anchor="middle" font-size="26" font-weight="bold" fill="#862e9c">⚡</text></svg>'
-      },
-      {
-        id: 4, n: "🔴 Огненный Рубин", p: 500000, b: 25, d: "+25 к клику",
-        s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g4" cx="30%" cy="30%"><stop offset="0%" stop-color="#ff8787"/><stop offset="65%" stop-color="#c92a2a"/><stop offset="100%" stop-color="#4a0808"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g4)" stroke="#ff6b6b" stroke-width="8"/><polygon points="100,28 158,68 136,156 64,156 42,68" fill="none" stroke="#ffe3e3" stroke-width="4"/><text x="100" y="122" text-anchor="middle" font-size="62" fill="#fff5f5">👑</text></svg>'
-      }
+      { id: 0, n: "🟡 Золотой Стандарт", p: 0, b: 0, d: "Стартовая монета", s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g0" cx="30%" cy="30%"><stop offset="0%" stop-color="#ffe066"/><stop offset="70%" stop-color="#f59f00"/><stop offset="100%" stop-color="#b86b00"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g0)" stroke="#fcc419" stroke-width="8"/><circle cx="100" cy="100" r="76" fill="none" stroke="#fff3bf" stroke-width="2" stroke-dasharray="6 4"/><text x="100" y="126" text-anchor="middle" font-size="82" font-weight="bold" fill="#fff3bf">₿</text></svg>' },
+      { id: 1, n: "🟢 Кибер-Микросхема", p: 50000, b: 2, d: "+2 к клику", s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g1" cx="30%" cy="30%"><stop offset="0%" stop-color="#69db7c"/><stop offset="70%" stop-color="#2b8a3e"/><stop offset="100%" stop-color="#0b3d18"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g1)" stroke="#51cf66" stroke-width="8"/><g stroke="#b2f2bb" stroke-width="3" fill="none"><path d="M40 70 H70 L85 85 M160 70 H130 L115 85 M40 130 H70 L85 115 M160 130 H130 L115 115 M100 25 V65 M100 175 V135"/><rect x="75" y="75" width="50" height="50" rx="8" fill="#1b5e20"/><circle cx="40" cy="70" r="4" fill="#b2f2bb"/><circle cx="160" cy="70" r="4" fill="#b2f2bb"/><circle cx="40" cy="130" r="4" fill="#b2f2bb"/><circle cx="160" cy="130" r="4" fill="#b2f2bb"/></g><text x="100" y="109" text-anchor="middle" font-size="24" font-weight="bold" fill="#ebfbee">CPU</text></svg>' },
+      { id: 2, n: "🔵 Ледяной Кристалл", p: 100000, b: 5, d: "+5 к клику", s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g2" cx="30%" cy="30%"><stop offset="0%" stop-color="#74c0fc"/><stop offset="70%" stop-color="#1971c2"/><stop offset="100%" stop-color="#0b2e59"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g2)" stroke="#4dabf7" stroke-width="8"/><polygon points="100,32 148,100 100,168 52,100" fill="rgba(255,255,255,0.2)" stroke="#d0ebff" stroke-width="4"/><polygon points="100,55 130,100 100,145 70,100" fill="rgba(255,255,255,0.35)"/><text x="100" y="112" text-anchor="middle" font-size="36" font-weight="bold" fill="#fff">❄</text></svg>' },
+      { id: 3, n: "🟣 Космо-Плазма", p: 250000, b: 12, d: "+12 к клику", s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g3" cx="35%" cy="35%"><stop offset="0%" stop-color="#e599f7"/><stop offset="65%" stop-color="#862e9c"/><stop offset="100%" stop-color="#2b0938"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g3)" stroke="#da77f2" stroke-width="8"/><ellipse cx="100" cy="100" rx="75" ry="26" transform="rotate(-25 100 100)" fill="none" stroke="#f3d9fa" stroke-width="3"/><ellipse cx="100" cy="100" rx="75" ry="26" transform="rotate(35 100 100)" fill="none" stroke="#f3d9fa" stroke-width="3"/><circle cx="100" cy="100" r="24" fill="#f8f0fc"/><text x="100" y="109" text-anchor="middle" font-size="26" font-weight="bold" fill="#862e9c">⚡</text></svg>' },
+      { id: 4, n: "🔴 Огненный Рубин", p: 500000, b: 25, d: "+25 к клику", s: '<svg viewBox="0 0 200 200"><defs><radialGradient id="g4" cx="30%" cy="30%"><stop offset="0%" stop-color="#ff8787"/><stop offset="65%" stop-color="#c92a2a"/><stop offset="100%" stop-color="#4a0808"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#g4)" stroke="#ff6b6b" stroke-width="8"/><polygon points="100,28 158,68 136,156 64,156 42,68" fill="none" stroke="#ffe3e3" stroke-width="4"/><text x="100" y="122" text-anchor="middle" font-size="62" fill="#fff5f5">👑</text></svg>' }
     ];
 
-    var s = JSON.parse(localStorage.getItem("cc_v10")) || {
-      sc: 0, cp: 1, cc: 15, ap: 0, ac: 50,
-      e: 500, em: 500, el: 1, ec: 40, rg: 2, rl: 1, rc: 60,
-      ow:, eq: 0
-    };
+    var s = JSON.parse(localStorage.getItem("cc_v11")) || { sc: 0, cp: 1, cc: 15, ap: 0, ac: 50, e: 500, em: 500, el: 1, ec: 40, rg: 2, rl: 1, rc: 60, ow:, eq: 0 };
+    if (!s.ow) s.ow =;
 
     function $(i) { return document.getElementById(i); }
-    function sv() { localStorage.setItem("cc_v10", JSON.stringify(s)); }
+    function sv() { localStorage.setItem("cc_v11", JSON.stringify(s)); }
     function pw() { return s.cp + COINS[s.eq].b; }
 
     function tab(x) {
@@ -183,28 +123,18 @@
     function rsk() {
       var h = "";
       for (var i = 0; i < COINS.length; i++) {
-        var c = COINS[i];
-        var o = s.ow.indexOf(c.id) !== -1;
-        var q = s.eq === c.id;
+        var c = COINS[i], o = s.ow.indexOf(c.id) !== -1, q = s.eq === c.id;
         var tx = q ? "Надето ✓" : (o ? "Надеть" : c.p.toLocaleString("ru-RU") + " 🪙");
         var ds = (!o && s.sc < c.p) ? "disabled" : "";
-        h += '<div class="s-row ' + (q ? "eq" : "") + '">' +
-          '<div><div class="b-t">' + c.n + '</div><div class="b-d">' + c.d + '</div></div>' +
-          '<button class="s-btn ' + (q ? "eq" : "") + '" ' + ds + ' onclick="sel(' + c.id + ')">' + tx + '</button></div>';
+        h += '<div class="s-row ' + (q ? "eq" : "") + '"><div><div class="b-t">' + c.n + '</div><div class="b-d">' + c.d + '</div></div><button class="s-btn ' + (q ? "eq" : "") + '" ' + ds + ' onclick="sel(' + c.id + ')">' + tx + '</button></div>';
       }
       $("ps").innerHTML = h;
     }
 
     function sel(id) {
       var c = COINS[id];
-      if (s.ow.indexOf(id) !== -1) {
-        s.eq = id;
-      } else if (s.sc >= c.p) {
-        s.sc -= c.p;
-        s.ow.push(id);
-        s.eq = id;
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-      }
+      if (s.ow.indexOf(id) !== -1) s.eq = id;
+      else if (s.sc >= c.p) { s.sc -= c.p; s.ow.push(id); s.eq = id; }
       ui(); rsk(); sv();
     }
 
@@ -213,11 +143,9 @@
       $("c").innerHTML = COINS[s.eq].s;
       $("sc").innerText = Math.floor(s.sc).toLocaleString("ru-RU");
       $("sb").innerText = "+" + p + " за клик • +" + s.ap + "/сек";
-      $("ec").innerText = Math.floor(s.e);
-      $("em").innerText = s.em;
-      $("rg").innerText = s.rg;
+      $("ec").innerText = Math.floor(s.e); $("em").innerText = s.em; $("rg").innerText = s.rg;
       $("ef").style.width = Math.min(100, s.e / s.em * 100) + "%";
-      if (s.e < 1) { $("c").classList.add("dim"); } else { $("c").classList.remove("dim"); }
+      $("c").classList.toggle("dim", s.e < 1);
       $("l1").innerText = s.cp; $("c1").innerText = s.cc + " 🪙"; $("b1").disabled = s.sc < s.cc;
       $("l2").innerText = s.ap; $("c2").innerText = s.ac + " 🪙"; $("b2").disabled = s.sc < s.ac;
       $("l3").innerText = s.el; $("c3").innerText = s.ec + " 🪙"; $("b3").disabled = s.sc < s.ec;
@@ -225,24 +153,14 @@
     }
 
     $("c").addEventListener("pointerdown", function(e) {
-      if (s.e < 1) {
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-        return;
-      }
-      var p = pw();
-      s.e = Math.max(0, s.e - 1);
-      s.sc += p;
+      if (s.e < 1) return;
+      var p = pw(); s.e = Math.max(0, s.e - 1); s.sc += p;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
-
-      var r = $("w").getBoundingClientRect();
-      var t = document.createElement("div");
-      t.className = "plus";
-      t.innerText = "+" + p;
+      var r = $("w").getBoundingClientRect(), t = document.createElement("div");
+      t.className = "plus"; t.innerText = "+" + p;
       t.style.left = (e.clientX - r.left - 18 + (Math.random() - .5) * 30) + "px";
       t.style.top = (e.clientY - r.top - 25) + "px";
-      $("w").appendChild(t);
-      setTimeout(function() { t.remove(); }, 750);
-
+      $("w").appendChild(t); setTimeout(function() { t.remove(); }, 750);
       ui(); sv();
     });
 
@@ -251,20 +169,16 @@
       else if (n === 2 && s.sc >= s.ac) { s.sc -= s.ac; s.ap++; s.ac = Math.round(s.ac * 1.7); }
       else if (n === 3 && s.sc >= s.ec) { s.sc -= s.ec; s.el++; s.em += 250; s.e = s.em; s.ec = Math.round(s.ec * 1.65); }
       else if (n === 4 && s.sc >= s.rc) { s.sc -= s.rc; s.rl++; s.rg++; s.rc = Math.round(s.rc * 1.75); }
-      else { return; }
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      else return;
       ui(); sv();
     }
 
     setInterval(function() {
-      if (s.ap > 0 || s.e < s.em) {
-        s.sc += s.ap;
-        s.e = Math.min(s.em, s.e + s.rg);
-        ui(); sv();
-      }
+      if (s.ap > 0 || s.e < s.em) { s.sc += s.ap; s.e = Math.min(s.em, s.e + s.rg); ui(); sv(); }
     }, 1000);
 
     ui();
   </script>
 </body>
 </html>
+
